@@ -78,7 +78,7 @@ Le **dock** (sous ton regard) ouvre et ferme chaque fenêtre.
 | Graphiques | Histogramme, nuage de points 2D/3D, courbe, barres, boîte à moustaches ; couleurs, classes, axes ; export PNG |
 | Outils | Calculatrice scientifique (C(n;k), Φ, factorielle…), minuteur Pomodoro |
 | Projets | Un projet par sujet : chaque projet garde ses notes, données, graphiques, favoris et la place de ses fenêtres ; export et import en fichier |
-| Lieux | Bureau en ville, clairière en forêt, bord de mer, terrasse sous les étoiles, studio épuré, avec ambiance sonore |
+| Lieux | Cinq lieux réalistes avec ambiance sonore : bureau lumineux (parquet, briques, affiches, bibliothèque, plantes, vue sur les arbres), clairière en forêt (terrasse en bois, herbe au vent, étang, cabane), bord de mer au couchant (vagues, palmiers, chaise longue, cabane de surf), toit-terrasse de nuit (ville illuminée, guirlandes, oliviers, télescope), studio feutré (béton ciré, bois, plantes) |
 | Réglages | Hauteur, assis ou debout, distance et taille des fenêtres et du texte, thème de couleurs, rotation par crans, son, lumière, couleur du rayon, main dominante |
 | Aide | Gestes et astuces |
 
@@ -99,6 +99,7 @@ Le **dock** (sous ton regard) ouvre et ferme chaque fenêtre.
 - `js/core/` : réglages, projets, données, calculs, liaison avec Claude
 - `js/content/` : les cours
 - `js/three/` : scène 3D, lieux, graphiques, illustration
+- `js/three/env/` : chaque lieu (`bureau.js`, `clairiere.js`, `mer.js`, `nuit.js`, `studio.js`) et leurs outils communs : textures peintes par le code, végétation, mobilier et affiches
 - `js/ui/` : fenêtres, gestes, manettes et mains
 - `js/windows/` : chaque fenêtre de l'espace
 - `lib/` : bibliothèques incluses (Three.js, SDK Anthropic), rien à télécharger
