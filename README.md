@@ -12,7 +12,16 @@ Ouvrir `index.html` en double-cliquant directement ne marche pas : les navigateu
 
 Si Windows affiche un avertissement SmartScreen, choisis « Informations complémentaires » puis « Exécuter quand même » : le script ne fait que servir les fichiers de ce dossier sur ton ordinateur, sans rien installer.
 
-**Lancer directement dans le Quest, sans PC** : à voir plus tard, une fois l'application terminée (mise en ligne sur une adresse https, par exemple GitHub Pages).
+## Ouvrir directement dans le Quest, sans PC
+
+L'application est en ligne : **https://darkcodingbeast.github.io/vr-interface/**
+
+1. Dans le casque, ouvre le **Navigateur** Meta, tape l'adresse ci-dessus.
+2. Ajoute-la en favori (icône étoile / « Ajouter aux favoris ») pour la retrouver en un geste.
+3. Menu → « Assistant Claude » : colle ta clé API (`sk-ant-…`) → « Enregistrer la clé ». À faire une seule fois par appareil.
+4. Menu → **Entrer en VR**, puis accepte la demande d'accès au mode immersif.
+
+Chaque envoi sur la branche `main` de ce dépôt met l'adresse à jour en une à deux minutes.
 
 ## Claude (assistant, création de cours, recherche)
 
