@@ -15,11 +15,11 @@ const { wm } = app;
 const S = app.settings; const saveS = () => app.saveSettings();
 
 /* ---------- Dock (barre d'outils sous le regard) ---------- */
-const DOCK1 = [['plan', 'Plan'], ['explain', 'Explication'], ['illus', 'Illustration'], ['quiz', 'Exercices'], ['assistant', 'Assistant'], ['library', 'Cours'], ['web', 'Web'], ['data', 'Données'], ['charts', 'Graphiques'], ['notes', 'Notes']];
+const DOCK1 = [['studio', '＋ Nouveau cours'], ['plan', 'Plan'], ['explain', 'Explication'], ['illus', 'Illustration'], ['quiz', 'Exercices'], ['assistant', 'Assistant'], ['library', 'Cours'], ['web', 'Web'], ['data', 'Données'], ['charts', 'Graphiques'], ['notes', 'Notes']];
 const DOCK2 = [['projects', 'Projets'], ['tools', 'Outils'], ['places', 'Lieux'], ['settings', 'Réglages'], ['help', 'Aide']];
 wm.register('dock', { title: 'Dock', w: 1.62, h: 0.31, chrome: false, closable: false, always: true, place: { ang: 0, dist: 0.62, dy: -0.42, look: 0.42 }, render(c, p) {
-  const gap = 10, bw = (p.W - 40 - gap * 9) / 10;
-  DOCK1.forEach(([id, l], i) => p.btn(20 + i * (bw + gap), 16, bw, 84, l, () => wm.toggle(id), wm.isOpen(id) ? 'on' : null, 20));
+  const gap = 10, bw = (p.W - 40 - gap * (DOCK1.length - 1)) / DOCK1.length;
+  DOCK1.forEach(([id, l], i) => p.btn(20 + i * (bw + gap), 16, bw, 84, l, () => wm.toggle(id), wm.isOpen(id) ? 'on' : (id === 'studio' ? 'acc' : null), 18));
   const b2 = (p.W - 40 - gap * 9) / 10;
   DOCK2.forEach(([id, l], i) => p.btn(20 + i * (b2 + gap), 110, b2, 72, l, () => wm.toggle(id), wm.isOpen(id) ? 'on' : null, 21));
   const extra = [['Recentrer', () => app.input.recenter()], ['▲ Monter', () => moveUI(0.08)], ['▼ Baisser', () => moveUI(-0.08)], ['Ranger', () => wm.resetLayout()], [app.inXR() ? 'Quitter VR' : 'Menu', () => { if (app.inXR()) app.renderer.xr.getSession()?.end(); else document.getElementById('lobby').hidden = false; }, 'bad']];
@@ -94,7 +94,7 @@ wm.register('library', { title: 'Bibliothèque de cours', w: 1.25, h: 1.15, rend
   p.btn(X, y, W, 54, (L.useWeb ? '✓ ' : '') + "Utiliser l'article web" + (w0 ? ` « ${w0.title.slice(0, 20)} »` : ''), () => { L.useWeb = !L.useWeb; p.draw(); }, L.useWeb ? 'on' : null, 21, { disabled: !w0, align: 'left' }); y += 70;
   p.btn(X, y, W, 72, L.busy ? 'Création en cours…' : 'Créer le cours', makeCourse, 'acc', 25, { disabled: L.busy || !claude.available }); y += 84;
   p.label(L.status || (claude.available ? `${claude.label()} · environ 1 minute` : "Claude n'est pas disponible : ouvre l'appli depuis claude.ai ou ajoute ta clé API dans le Menu."), X, y + 24, 20, L.status ? C.ice : C.mute, 400, W);
-  c.font = `400 20px ${FONT}`; c.fillStyle = C.mute; wrap(c, 'Pour partir de tes PDF, photos ou exports Harness, utilise le Menu hors du casque.', W).forEach((s, k) => c.fillText(s, X, p.H - 60 + k * 26));
+  p.btn(X, p.H - 104, W, 60, 'Studio : fichiers, sites, liens, plan ▶', () => wm.open('studio', { front: true }), 'ghost', 21);
 } });
 async function makeCourse() {
   if (L.busy) return; L.busy = true; L.status = ''; wm.wins.library.draw();

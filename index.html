@@ -37,11 +37,11 @@
     <input id="topic" placeholder="ex. probabilités conditionnelles, la photosynthèse">
     <label for="level">Niveau</label>
     <select id="level"><option>Débutant</option><option>Lycée</option><option selected>Université</option><option>Expert</option></select>
-    <label for="docs">Tes documents (PDF, texte, Markdown, export Harness Learning)</label>
-    <input type="file" id="docs" multiple accept=".pdf,.md,.markdown,.txt,application/pdf,text/plain,text/markdown">
+    <label for="docs">Tes documents (PDF, texte, Markdown, CSV, photos, export Harness Learning) : ils vont aussi dans le panier du Studio, dans le casque</label>
+    <input type="file" id="docs" multiple accept=".pdf,.md,.markdown,.txt,.csv,.tsv,.json,.html,image/jpeg,image/png,image/webp,application/pdf,text/plain,text/markdown,text/csv,application/json">
     <div id="imgRow" hidden><label for="imgs">Photos de pages de cours ou de notes</label>
     <input type="file" id="imgs" multiple accept="image/jpeg,image/png,image/webp"></div>
-    <p class="note" id="docList"></p><button type="button" id="clearDocs" hidden>Retirer les documents</button>
+    <p class="note" id="docList"></p><button type="button" id="clearDocs" hidden>Vider le panier</button>
     <label for="notes">Ou colle du texte</label>
     <textarea id="notes" placeholder="Colle ici un texte de cours, ou écris ce que tu veux apprendre en priorité"></textarea>
     <label class="check"><input type="checkbox" id="web"> Chercher aussi sur Internet</label>

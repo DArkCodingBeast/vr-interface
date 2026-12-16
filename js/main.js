@@ -3,7 +3,8 @@ import { app } from './core/app.js';
 import './core/voice.js';
 import { store, uid } from './core/store.js';
 import { claude, claudeError } from './core/claude.js';
-import { harnessBlocks, harnessQuestions, harnessTeaching, md2txt } from './core/text.js';
+import { readFile } from './core/files.js';
+import { basket, activeItems, addItem, clearBasket, sizeOf } from './content/basket.js';
 import { parseCSV, parseJSONData } from './core/data.js';
 import { openInitialProject, importProject, saveProject } from './core/projects.js';
 import { initScene } from './three/scene.js';
@@ -19,6 +20,7 @@ import './windows/data.js';
 import './windows/charts.js';
 import './windows/course.js';
 import './windows/system.js';
+import './windows/studio.js';
 
 const $ = id => document.getElementById(id);
 
@@ -86,39 +88,26 @@ $('saveKey').onclick = async () => { const k = $('apiKey').value.trim(); if (!/^
 $('delKey').onclick = () => claude.setKey('');
 
 /* ---------- Création de cours depuis le menu ---------- */
-let docs = [];
-const PDFJS = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
-const loadScript = src => new Promise((res, rej) => { const e = document.createElement('script'); e.src = src; e.onload = res; e.onerror = () => rej(new Error('chargement impossible (connexion Internet ?)')); document.head.appendChild(e); });
-async function pdfText(file) {
-  if (!window.pdfjsLib) { await loadScript(PDFJS + 'pdf.min.js'); window.pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS + 'pdf.worker.min.js'; }
-  const pdf = await window.pdfjsLib.getDocument({ data: new Uint8Array(await file.arrayBuffer()) }).promise; let out = '';
-  for (let i = 1; i <= Math.min(pdf.numPages, 150); i++) { const tc = await (await pdf.getPage(i)).getTextContent(); out += `\n[page ${i}]\n` + tc.items.map(t => t.str + (t.hasEOL ? '\n' : ' ')).join(''); }
-  return out;
+// Les documents ajoutés ici vont dans le panier du Studio (le même que dans le casque)
+function showDocs() {
+  const it = basket.items; $('clearDocs').hidden = !it.length;
+  $('docList').textContent = it.length ? `Panier du Studio (${activeItems().length}/${it.length} choisies) : ` + it.map(d => `${d.on ? '' : '(exclue) '}${d.name} (${d.kind}, ${sizeOf(d)})`).join(' · ') : '';
 }
-function harnessMaterial(md) {
-  const b = harnessBlocks(md); const qs = harnessQuestions(b); const lessons = harnessTeaching(b);
-  if (!qs.length && !lessons.length) return null;
-  const weak = qs.filter(q => q.missed).map(q => `- ${q.q.replace(/\s+/g, ' ').slice(0, 200)} (bonne réponse : ${q.choices[q.answer]})`);
-  return `Leçons d'un professeur particulier :\n${lessons.map(l => '## ' + l.title + '\n' + md2txt(l.text)).join('\n\n')}\n\nPOINTS FAIBLES de l'étudiant (questions ratées) :\n${weak.join('\n')}`;
-}
-function showDocs() { $('clearDocs').hidden = !docs.length; $('docList').textContent = docs.length ? 'Sources ajoutées : ' + docs.map(d => `${d.name} (${d.kind}, ${Math.max(1, Math.round(d.text.length / 1000))} k caractères)`).join(' · ') : ''; }
-$('clearDocs').onclick = () => { docs = []; showDocs(); };
+app.on('basket', showDocs); showDocs();
+$('clearDocs').onclick = () => clearBasket();
 $('docs').onchange = async () => {
   const files = [...$('docs').files]; $('docs').value = '';
   for (const f of files) {
     $('status').textContent = `Lecture de ${f.name}…`;
-    try {
-      if (/\.pdf$/i.test(f.name) || f.type === 'application/pdf') { const t = await pdfText(f); if (t.replace(/\[page \d+\]/g, '').trim().length < 50) throw new Error('aucun texte trouvé (PDF scanné ? ajoute plutôt des photos des pages)'); docs.push({ name: f.name, kind: 'PDF', text: t }); }
-      else { const t = await f.text(); const h = harnessMaterial(t); docs.push(h ? { name: f.name, kind: 'session Harness', text: h } : { name: f.name, kind: 'texte', text: t }); }
-      $('status').textContent = '';
-    } catch (e) { $('status').textContent = `${f.name} : ${e.message || 'lecture impossible'}`; }
+    try { const src = await readFile(f); if (src.ds) { app.project.datasets.push(src.ds); app.emit('data'); saveProject(); } addItem(src); $('status').textContent = ''; }
+    catch (e) { $('status').textContent = `${f.name} : ${e.message || 'lecture impossible'}`; }
   }
-  showDocs();
 };
 $('gen').onclick = async () => {
   $('gen').disabled = true;
   try {
-    const c = await generateCourse({ topic: $('topic').value.trim(), level: $('level').value, notes: $('notes').value.trim(), sources: docs, images: [...$('imgs').files], web: $('web').checked && !$('web').disabled, onStatus: t => { $('status').textContent = t; } });
+    const items = activeItems();
+    const c = await generateCourse({ topic: $('topic').value.trim(), level: $('level').value, notes: $('notes').value.trim(), sources: items.filter(x => !x.image), images: [...$('imgs').files, ...items.filter(x => x.image).map(x => x.image)], web: $('web').checked && !$('web').disabled, onStatus: t => { $('status').textContent = t; } });
     $('status').textContent = `Prêt : « ${c.title} », ${c.sections.length} parties, ${c.quiz.length} questions.`;
   } catch (e) { $('status').textContent = 'Échec : ' + claudeError(e); }
   $('gen').disabled = !claude.available;
