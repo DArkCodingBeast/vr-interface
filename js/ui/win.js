@@ -105,12 +105,23 @@ export class Win {
     c.textBaseline = 'alphabetic'; c.globalAlpha = 1;
     return i;
   }
-  // Champ de texte : f = {key, get(), set(v), submit?(), placeholder, multiline}
+  // Champ de texte : f = {key, get(), set(v), submit?(), placeholder, multiline, noMic}
   field(x, y, w, h, f, fs = 26) {
     const c = this.ctx, focused = app.focus && app.focus.win === this && app.focus.key === f.key;
     const i = this.region(x, y, w, h, { kind: 'field', field: { ...f, win: this } });
     rr(c, x, y, w, h, 12); c.fillStyle = C.field; c.fill(); c.lineWidth = focused ? 4 : 2; c.strokeStyle = focused ? C.acc : (this.isHot(i) ? C.ice : C.line); c.stroke();
-    const v = String(f.get() ?? ''); c.font = `400 ${fs}px ${FONT}`;
+    // bouton micro (dictée) au bout du champ
+    const vc = app.voice, mic = vc && vc.supported && h >= 44 && w >= 220 && !f.noMic;
+    const listening = mic && vc.active && focused;
+    if (mic) {
+      const s = Math.min(52, h - 12), mx = x + w - s - 6, my = f.multiline ? y + 6 : y + (h - s) / 2;
+      const mi = this.region(mx, my, s, s, { kind: 'btn', label: '🎤', hint: 'Dicter', fn: () => { if (listening) vc.stop(); else { app.input.focusField({ ...f, win: this }); vc.start(); } } });
+      rr(c, mx, my, s, s, s / 2); c.fillStyle = listening ? C.acc : this.isHot(mi) ? C.line : 'rgba(255,255,255,0.06)'; c.fill();
+      drawMic(c, mx + s / 2, my + s / 2, s * 0.5, listening ? '#120a06' : C.ice);
+      w -= s + 10;
+    }
+    let v = String(f.get() ?? ''); c.font = `400 ${fs}px ${FONT}`;
+    if (listening && vc.interim) v += (v && !/\s$/.test(v) ? ' ' : '') + vc.interim + '…';
     if (!v && !focused) { c.fillStyle = C.mute; c.fillText(ellipsis(c, f.placeholder || '', w - 28), x + 14, y + Math.min(h / 2 + fs * 0.35, fs + 16)); return i; }
     c.fillStyle = C.ink;
     const caret = focused && (performance.now() / 500 | 0) % 2 === 0 ? '|' : '';
@@ -166,4 +177,13 @@ export class Win {
     }
     return { per, pages };
   }
+}
+
+// Petit pictogramme de micro dessiné (pas d'emoji : rendu identique partout)
+export function drawMic(c, cx, cy, s, color) {
+  c.save(); c.fillStyle = color; c.strokeStyle = color; c.lineWidth = Math.max(2, s * 0.11); c.lineCap = 'round';
+  const bw = s * 0.42, bh = s * 0.62; rr(c, cx - bw / 2, cy - s * 0.5, bw, bh, bw / 2); c.fill();
+  c.beginPath(); c.arc(cx, cy - s * 0.12, s * 0.36, 0.1 * Math.PI, 0.9 * Math.PI); c.stroke();
+  c.beginPath(); c.moveTo(cx, cy + s * 0.24); c.lineTo(cx, cy + s * 0.46); c.moveTo(cx - s * 0.2, cy + s * 0.46); c.lineTo(cx + s * 0.2, cy + s * 0.46); c.stroke();
+  c.restore();
 }

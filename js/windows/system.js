@@ -29,6 +29,7 @@ wm.register('dock', { title: 'Dock', w: 1.62, h: 0.31, chrome: false, closable: 
   const now = new Date(); const clock = now.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
   c.font = `600 22px ${FONT}`; c.fillStyle = C.mute; c.fillText(`${clock}  ·  ${ellipsis(c, app.project?.name || '', 300)}`, 24, 226);
   const tm = timerLabel(); if (tm) { c.fillStyle = T.phase === 'pause' ? C.good : C.acc; c.fillText(tm, 24, 262); }
+  if (app.voice.active) { c.fillStyle = C.acc; c.font = `700 22px ${FONT}`; c.fillText('● Dictée en cours', 24, tm ? 298 : 262); }
   if (t) { c.fillStyle = C.ice; c.font = `600 22px ${FONT}`; const ls = wrap(c, t.msg, p.W - 520).slice(0, 2); ls.forEach((s, k) => c.fillText(s, 480, 226 + k * 32)); }
   else { c.fillStyle = C.mute; c.font = `400 20px ${FONT}`; c.fillText(app.inXR() ? 'Gâchette ou pincement : cliquer · garder sur une barre de titre : déplacer · deux mains : étirer' : 'Glisser : regarder · barre de titre : déplacer · coin : taille · molette : défiler', 480, 240); }
 } });
@@ -47,7 +48,7 @@ wm.register('keyboard', { title: 'Clavier', w: 1.32, h: 0.66, persist: false, re
   const f = app.focus; let y = p.cy;
   c.beginPath(); c.roundRect(30, y, p.W - 60, 64, 12); c.fillStyle = C.field; c.fill();
   c.font = `400 26px ${FONT}`; c.fillStyle = f ? C.ink : C.mute;
-  let t = f ? String(f.get() ?? '').replace(/\n/g, ' ⏎ ') + '|' : 'Aucun champ choisi : vise un champ de texte et appuie.';
+  const vc = app.voice; let t = f ? String(f.get() ?? '').replace(/\n/g, ' ⏎ ') + (vc.active && vc.interim ? ' ' + vc.interim + '…' : '') + '|' : 'Aucun champ choisi : vise un champ de texte et appuie.';
   while (c.measureText(t).width > p.W - 100 && t.length > 1) t = t.slice(1); c.fillText(t, 46, y + 42);
   y += 78; const rows = ROWS[K.sym ? 'sym' : 'abc'], gap = 8, kw = (p.W - 60 - gap * 10) / 11, kh = 66;
   rows.forEach((r, ri) => r.forEach((k, ki) => {
@@ -57,7 +58,7 @@ wm.register('keyboard', { title: 'Clavier', w: 1.32, h: 0.66, persist: false, re
     p.btn(x, yy, kw, kh, label, () => press(k), style, k.length > 2 ? 20 : 28);
   }));
   y += 5 * (kh + gap) + 4;
-  p.row(30, y, p.W - 60, 54, [['Effacer le mot', () => app.input.backspace(true)], ['Tout effacer', () => { if (f) { f.set(''); f.win.draw(); p.draw(); } }], ['Coller', async () => { try { const tx = await navigator.clipboard.readText(); app.input.typeText(tx); } catch (e) { app.toast('Le presse-papiers est inaccessible ici.'); } p.draw(); }], ['Terminé', () => app.input.blur(), 'ok']], 10, 21);
+  p.row(30, y, p.W - 60, 54, [[vc.active ? '■ J’écoute… (stop)' : '🎤 Parler', () => vc.toggle(), vc.active ? 'acc' : 'ok'], ['Effacer le mot', () => app.input.backspace(true)], ['Tout effacer', () => { if (f) { f.set(''); f.win.draw(); p.draw(); } }], ...(app.inXR() && app.voice.sysKbdOK?.() ? [['Clavier du casque', () => app.voice.sysKeyboard(f), null]] : []), ['Coller', async () => { try { const tx = await navigator.clipboard.readText(); app.input.typeText(tx); } catch (e) { app.toast('Le presse-papiers est inaccessible ici.'); } p.draw(); }], ['Terminé', () => app.input.blur(), 'ok']], 10, 21);
 }, onOpen(w) {
   const hp = headPos(), d = headDir(); d.y = 0; d.normalize();
   const pos = hp.clone().addScaledVector(d, app.inXR() ? 0.6 : 0.95); pos.y = hp.y - (app.inXR() ? 0.42 : 0.12); w.root.position.copy(app.world.worldToLocal(pos)); w.root.lookAt(hp); w.root.scale.setScalar(0.85);
@@ -71,7 +72,7 @@ function press(k) {
   else { app.input.typeText((K.shift || K.caps) ? k.toUpperCase() : k); K.shift = false; }
   w.draw();
 }
-app.on('focus', () => wm.wins.keyboard?.draw());
+app.on('focus', () => { wm.wins.keyboard?.draw(); if (!app.focus && app.voice.active) app.voice.stop(); });
 
 /* ---------- Bibliothèque de cours ---------- */
 const L = { topic: '', level: 'Université', web: false, useNote: false, useWeb: false, busy: false, status: '', confirm: null };
@@ -121,7 +122,7 @@ wm.register('settings', { title: 'Réglages', w: 1.25, h: 1.2, render(c, p) {
   line('Rotation au joystick', [0, 30, 45, 90].map(a => [a ? a + '°' : 'Non', () => { S.snap = a; saveS(); p.draw(); }, S.snap === a ? 'on' : null]));
   line('Sons', [[S.sound ? 'Clics : oui' : 'Clics : non', () => { S.sound = !S.sound; saveS(); p.draw(); }, S.sound ? 'on' : null], [S.ambience ? 'Ambiance : oui' : 'Ambiance : non', () => { S.ambience = !S.ambience; saveS(); startAmbience(); p.draw(); }, S.ambience ? 'on' : null]]);
   line('Illustration 3D', [[S.spin ? 'Rotation auto : oui' : 'Rotation auto : non', () => { S.spin = !S.spin; saveS(); p.draw(); }, S.spin ? 'on' : null], ['Plus lent', () => { S.spinSpeed = Math.max(0.05, S.spinSpeed - 0.1); saveS(); }], ['Plus vite', () => { S.spinSpeed = Math.min(1.5, S.spinSpeed + 0.1); saveS(); }]]);
-  line('Clavier à l’écran', [[S.vkbd ? 'Virtuel aussi hors VR' : 'Clavier physique hors VR', () => { S.vkbd = !S.vkbd; saveS(); p.draw(); }, S.vkbd ? 'on' : null]]);
+  line('Clavier et dictée', [[S.vkbd ? 'Virtuel aussi hors VR' : 'Physique hors VR', () => { S.vkbd = !S.vkbd; saveS(); p.draw(); }, S.vkbd ? 'on' : null], ...[['fr-FR', 'Dictée : français'], ['en-US', 'English']].map(([l, n]) => [n, () => { S.voiceLang = l; saveS(); if (app.voice.active) { app.voice.stop(); app.voice.start(); } p.draw(); }, (S.voiceLang || 'fr-FR') === l ? 'on' : null])], 18);
   sec('Apparence');
   line('Thème des fenêtres', Object.entries(THEMES).map(([k, t]) => [t.name, () => { S.theme = k; saveS(); setTheme(k); wm.redraw(); }, S.theme === k ? 'on' : null]), 18);
   sec('Disposition');
@@ -201,6 +202,7 @@ wm.register('tools', { title: 'Outils', w: 1.1, h: 1.15, render(c, p) {
 const HELP = [
   ['Les gestes', "• Viser : le rayon part de la manette ou de la main.\n• Cliquer : gâchette, ou pincer le pouce et l'index.\n• Déplacer une fenêtre : vise sa barre de titre (les petits points) et garde la gâchette ou le pincement, puis bouge la main. Avec une manette, le bouton de prise (sur le côté) saisit aussi une fenêtre par n'importe où.\n• Rapprocher ou éloigner ce que tu tiens : joystick haut/bas. L'agrandir : joystick gauche/droite.\n• Étirer : saisis le même objet avec les deux mains et écarte-les.\n• Redimensionner une fenêtre : tire son coin en bas à droite.\n• Défiler : joystick haut/bas en visant une fenêtre.\n• Tourner sur toi-même : joystick gauche/droite sans rien viser (réglable)."],
   ['Organiser ton espace', "• Le dock, sous ton regard, ouvre et ferme chaque fenêtre.\n• « Devant », dans la barre de titre, ramène une fenêtre devant toi.\n• « Recentrer » place tout l'espace devant toi, à la bonne hauteur ; « Ranger » remet la disposition par défaut.\n• Chaque projet retient ses fenêtres et leur place. Crée un projet par sujet ou par travail : Projets → Nouveau projet.\n• Lieux : choisis où tu travailles (bureau, forêt, plage, nuit étoilée, studio)."],
+  ['Parler pour écrire', "• Chaque champ de texte a un bouton micro au bout : appuie dessus et parle, le texte s'écrit tout seul. Le clavier virtuel a aussi « 🎤 Parler ».\n• Raccourcis : maintiens le bouton B ou Y de la manette pendant que tu parles (comme un talkie-walkie). À l'ordinateur : touche F2.\n• Sans champ choisi, la dictée écrit dans la note ouverte.\n• Ponctuation à dire : « virgule », « point », « point d'interrogation », « deux points », « à la ligne », « nouveau paragraphe », « ouvre la parenthèse »…\n• Commandes : « efface ça » (dernier morceau), « efface le dernier mot », « efface tout », « valider » (lance une recherche ou envoie une question), « arrête la dictée ».\n• Dans le navigateur du Quest : le bouton micro ouvre le clavier du casque ; appuie sur son micro 🎤 et parle, puis « Terminé ». La ponctuation et les commandes vocales ci-dessus ne marchent alors pas (le Quest met lui-même la ponctuation).\n• Avec Chrome ou Edge sur l'ordinateur, la dictée est directe ; elle a besoin d'Internet et le navigateur demande l'accès au micro la première fois."],
   ['Apprendre', "• Cours : change de cours dans la Bibliothèque, ou crée-en un avec Claude à partir d'un sujet, de ta note ou d'une page web.\n• Plan, Explication, Illustration, Exercices : le cours ouvert. Saisis l'illustration 3D pour la regarder de près ; « Détacher » la laisse où tu la poses.\n• Assistant : pose une question au clavier, demande un exemple, une fiche, des questions, la vérification de ta note ou l'analyse d'un jeu de données.\n• Notes : écris au clavier virtuel ; les boutons « → Notes » y ajoutent des extraits. Exporte en Markdown."],
   ['Chercher et explorer', "• Lecteur web : Wikipédia (français et anglais), articles scientifiques (OpenAlex), adresses web, et recherche sur Internet par Claude.\n• Suis les liens d'un article, garde des favoris, envoie un extrait dans tes notes, crée un cours à partir de la page.\n• Les tableaux d'une page s'importent dans Données en un clic.\n• Un vrai navigateur ne peut pas s'afficher dans la VR immersive : « Ouvrir hors VR » ouvre la page dans le navigateur du casque."],
   ['Données et graphiques', "• Données : simule des lois (normale, exponentielle, binomiale, Poisson, dés, TCL…), importe des CSV/JSON (Menu ou URL) ou les tableaux du web.\n• Tableau, statistiques, aperçu, colonnes calculées par formule (ex. x^2, phi(x)).\n• Histogramme 3D, nuage 2D ou 3D, barres : le graphique apparaît à côté de toi. Saisis-le, tourne-le, étire-le à deux mains.\n• Graphiques : change le type, les colonnes, les classes, les couleurs, la courbe normale ou la droite de régression ; exporte en PNG.\n• Change les paramètres d'une simulation et « Mettre à jour » : le graphique se transforme."],

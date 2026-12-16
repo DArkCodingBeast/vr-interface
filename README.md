@@ -29,6 +29,12 @@ Chaque envoi sur la branche `main` de ce dépôt met l'adresse à jour en une à
 - Ici, sur ton ordinateur, il faut une clé API Anthropic : Menu → « Assistant Claude » → colle la clé (elle commence par `sk-ant-`) → « Enregistrer la clé ». Elle reste uniquement dans ce navigateur, n'est jamais exportée avec les projets, et « Retirer la clé » l'efface.
 - Sans clé, tout le reste fonctionne : cours intégrés, exercices, lecteur Wikipédia et articles scientifiques, notes, données, graphiques, outils.
 
+## Parler pour écrire (dictée)
+
+- Chaque champ de texte a un **bouton micro** au bout : appuie dessus pour dicter. Le clavier virtuel a aussi « 🎤 Parler ». Sans champ choisi, la dictée écrit dans la note ouverte.
+- **Dans le Quest (navigateur Meta)** : le bouton micro ouvre le clavier du casque ; appuie sur **son micro** et parle, puis « Terminé ». Le texte arrive dans le champ visé. Le clavier du casque est aussi proposé dans le clavier virtuel (« Clavier du casque »).
+- **Sur l'ordinateur avec Chrome ou Edge** : la dictée est directe, sans clavier. Maintiens **B ou Y** sur la manette pendant que tu parles, ou touche **F2**. Ponctuation à dire : « virgule », « point », « point d'interrogation », « à la ligne », « nouveau paragraphe »… Commandes : « efface ça », « efface le dernier mot », « efface tout », « valider », « arrête la dictée ». Langue : Réglages → Clavier et dictée.
+
 ## Pourquoi un « lecteur web » et pas un vrai navigateur
 
 En réalité virtuelle immersive (WebXR), une page ne peut pas afficher un autre site web à l'intérieur de la scène 3D : c'est une limite des navigateurs, pour la sécurité. L'application a donc son propre lecteur, conçu pour l'étude :
@@ -50,7 +56,7 @@ Le **dock** (sous ton regard) ouvre et ferme chaque fenêtre.
 | Assistant | Questions libres à Claude, avec le contexte choisi : cours, page web, données ou note ; « Vérifier ma note », « Analyser données », recherche web |
 | Cours (bibliothèque) | Changer de cours, en créer un nouveau sur n'importe quel sujet, en supprimer |
 | Web | Le lecteur décrit plus haut |
-| Notes | Plusieurs notes par projet, clavier virtuel, dictée, export en .md |
+| Notes | Plusieurs notes par projet, clavier virtuel, dictée vocale, export en .md |
 | Données | Tableaux importés (CSV, JSON, Wikipédia) ou simulés (loi normale, dés, TCL…), statistiques, colonnes calculées par formule, export CSV |
 | Graphiques | Histogramme, nuage de points 2D/3D, courbe, barres, boîte à moustaches ; couleurs, classes, axes ; export PNG |
 | Outils | Calculatrice scientifique (C(n;k), Φ, factorielle…), minuteur Pomodoro |

@@ -1,5 +1,6 @@
 // Démarrage de l'espace de travail VR
 import { app } from './core/app.js';
+import './core/voice.js';
 import { store, uid } from './core/store.js';
 import { claude, claudeError } from './core/claude.js';
 import { harnessBlocks, harnessQuestions, harnessTeaching, md2txt } from './core/text.js';

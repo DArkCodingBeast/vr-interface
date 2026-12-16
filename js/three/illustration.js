@@ -9,7 +9,7 @@ export function labelSprite(text, { size = 0.16, bg = 'rgba(11,23,22,0.85)', col
   const w = Math.ceil(c.measureText(text).width) + 40; cv.width = w; cv.height = 72;
   c.font = `600 44px ${FONT}`; rr(c, 0, 0, w, 72, 20); c.fillStyle = bg; c.fill(); c.fillStyle = color; c.textBaseline = 'middle'; c.fillText(text, 20, 38);
   const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace;
-  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, depthTest: false, toneMapped: false })); s.scale.set(w / 72 * size, size, 1); s.renderOrder = 5; return s;
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, depthTest: true, depthWrite: false, toneMapped: false })); s.scale.set(w / 72 * size, size, 1); s.renderOrder = 5; return s;
 }
 const num = (n, d) => Number.isFinite(+n) ? +n : d;
 const v3 = a => new THREE.Vector3(...(Array.isArray(a) ? [0, 1, 2].map(i => num(a[i], 0)) : [0, 0, 0])).clampScalar(-1.5, 1.5);

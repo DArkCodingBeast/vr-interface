@@ -15,6 +15,7 @@ export const DEFAULT_SETTINGS = {
   light: 1,             // luminosité de l'environnement
   rayColor: '#cfe8e4',
   hand: 'droite',
+  voiceLang: 'fr-FR',   // langue de la dictée vocale
 };
 
 const listeners = {};

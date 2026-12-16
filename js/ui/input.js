@@ -207,7 +207,12 @@ function updateXR(dt) {
     if (P.hold && performance.now() - P.hold.t > 400 && !P.grab) { startGrab(P, P.hold.win.root, { face: true }); P.hold = null; }
     P.line.visible = true; P.dot.visible = !!h; if (h) P.dot.position.copy(h.point);
     P.line.scale.z = h ? h.distance : (P.grab ? 0.3 : 3);
-    const gp = P.src && P.src.gamepad; if (!gp || gp.axes.length < 4) continue;
+    const gp = P.src && P.src.gamepad; if (!gp) continue;
+    // B / Y maintenu : parler pour écrire (talkie-walkie)
+    const by = !!(gp.buttons[5] && gp.buttons[5].pressed);
+    if (by && !P.talk) { P.talk = true; if (app.voice && !app.voice.active) P.talkStarted = app.voice.start(); }
+    else if (!by && P.talk) { P.talk = false; if (P.talkStarted && app.voice?.active && !app.voice.sysKbd) setTimeout(() => app.voice.active && app.voice.stop(), 400); P.talkStarted = false; }
+    if (gp.axes.length < 4) continue;
     const ax = gp.axes[2], ay = gp.axes[3], now = performance.now();
     if (P.grab && !P.grab.second) {
       if (Math.abs(ay) > 0.2) push(P, -ay * dt * 1.6);
@@ -246,6 +251,8 @@ export function enter() { const f = app.focus; if (!f) return; if (f.multiline) 
 function initKeys() {
   addEventListener('keydown', e => {
     if (!document.getElementById('lobby').hidden) return;
+    if (e.target && /^(INPUT|TEXTAREA)$/.test(e.target.tagName)) return; // clavier du système en cours
+    if (e.key === 'F2') { e.preventDefault(); app.voice?.toggle(); return; }
     if (app.focus) {
       if (e.ctrlKey && e.key.toLowerCase() === 'v') return; // collage géré par l'événement paste
       if (e.key === 'Escape') blur();
@@ -258,7 +265,7 @@ function initKeys() {
     if (e.key === 'ArrowLeft') look.yaw += 0.2; if (e.key === 'ArrowRight') look.yaw -= 0.2;
     if (e.key === 'ArrowUp') look.pitch = Math.max(-1.3, look.pitch - 0.15); if (e.key === 'ArrowDown') look.pitch = Math.min(1.3, look.pitch + 0.15);
   });
-  addEventListener('paste', e => { if (app.focus && document.getElementById('lobby').hidden) { typeText(e.clipboardData.getData('text')); e.preventDefault(); } });
+  addEventListener('paste', e => { if (app.focus && document.getElementById('lobby').hidden && !/^(INPUT|TEXTAREA)$/.test(e.target?.tagName)) { typeText(e.clipboardData.getData('text')); e.preventDefault(); } });
 }
 
 export function initInput() {
