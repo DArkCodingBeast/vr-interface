@@ -1,2 +1,74 @@
-# vr-interface
-Interractive interface to study, learn and wxplore knowledge
+# Espace d'étude VR
+
+Un espace de travail complet dans le casque : cours, recherche, notes, données, graphiques 3D que l'on saisit avec les mains, et plusieurs lieux où travailler. Tout se règle depuis l'intérieur du casque.
+
+## Lancer l'application sur l'ordinateur
+
+1. Double-clique sur **Lancer.bat**. Une petite fenêtre noire s'ouvre (le serveur local) et le navigateur affiche l'application à l'adresse `http://localhost:8080/`.
+2. Laisse la fenêtre noire ouverte pendant que tu travailles. La fermer arrête l'application.
+3. Dans le menu : **Voir à l'écran** pour essayer à l'écran, ou **Entrer en VR** avec un casque relié à l'ordinateur (Quest Link / Air Link, ou tout casque compatible WebXR).
+
+Ouvrir `index.html` en double-cliquant directement ne marche pas : les navigateurs bloquent les modules JavaScript ouverts comme fichiers. C'est le rôle de Lancer.bat.
+
+Si Windows affiche un avertissement SmartScreen, choisis « Informations complémentaires » puis « Exécuter quand même » : le script ne fait que servir les fichiers de ce dossier sur ton ordinateur, sans rien installer.
+
+**Lancer directement dans le Quest, sans PC** : à voir plus tard, une fois l'application terminée (mise en ligne sur une adresse https, par exemple GitHub Pages).
+
+## Claude (assistant, création de cours, recherche)
+
+- Dans claude.ai, Claude marche tout seul avec ton compte.
+- Ici, sur ton ordinateur, il faut une clé API Anthropic : Menu → « Assistant Claude » → colle la clé (elle commence par `sk-ant-`) → « Enregistrer la clé ». Elle reste uniquement dans ce navigateur, n'est jamais exportée avec les projets, et « Retirer la clé » l'efface.
+- Sans clé, tout le reste fonctionne : cours intégrés, exercices, lecteur Wikipédia et articles scientifiques, notes, données, graphiques, outils.
+
+## Pourquoi un « lecteur web » et pas un vrai navigateur
+
+En réalité virtuelle immersive (WebXR), une page ne peut pas afficher un autre site web à l'intérieur de la scène 3D : c'est une limite des navigateurs, pour la sécurité. L'application a donc son propre lecteur, conçu pour l'étude :
+
+- **Wikipédia** (français et anglais) : recherche, article mis en page, formules lisibles, liens à suivre, tableaux importables dans Données.
+- **Articles scientifiques** (OpenAlex) : titres, auteurs, résumé, citations, lien vers le PDF libre.
+- **Adresse web** : lit une page précise quand le site l'autorise.
+- **Recherche Claude** : Claude cherche sur le web et répond avec ses sources.
+- **Ouvrir hors VR** : quitte le mode VR et ouvre la page dans le vrai navigateur du casque ou de l'ordinateur.
+- Favoris par projet, extrait ou résumé envoyés dans tes notes, « Créer un cours » à partir de la page.
+
+## Ce qu'il y a dans l'espace
+
+Le **dock** (sous ton regard) ouvre et ferme chaque fenêtre.
+
+| Fenêtre | Ce qu'elle fait |
+|---|---|
+| Plan, Explication, Illustration, Exercices | Le cours : parties, explication lue à voix haute, illustration 3D que l'on peut détacher et saisir, quiz avec révision des erreurs |
+| Assistant | Questions libres à Claude, avec le contexte choisi : cours, page web, données ou note ; « Vérifier ma note », « Analyser données », recherche web |
+| Cours (bibliothèque) | Changer de cours, en créer un nouveau sur n'importe quel sujet, en supprimer |
+| Web | Le lecteur décrit plus haut |
+| Notes | Plusieurs notes par projet, clavier virtuel, dictée, export en .md |
+| Données | Tableaux importés (CSV, JSON, Wikipédia) ou simulés (loi normale, dés, TCL…), statistiques, colonnes calculées par formule, export CSV |
+| Graphiques | Histogramme, nuage de points 2D/3D, courbe, barres, boîte à moustaches ; couleurs, classes, axes ; export PNG |
+| Outils | Calculatrice scientifique (C(n;k), Φ, factorielle…), minuteur Pomodoro |
+| Projets | Un projet par sujet : chaque projet garde ses notes, données, graphiques, favoris et la place de ses fenêtres ; export et import en fichier |
+| Lieux | Bureau en ville, clairière en forêt, bord de mer, terrasse sous les étoiles, studio épuré, avec ambiance sonore |
+| Réglages | Hauteur, assis ou debout, distance et taille des fenêtres et du texte, thème de couleurs, rotation par crans, son, lumière, couleur du rayon, main dominante |
+| Aide | Gestes et astuces |
+
+## Gestes
+
+- **Viser + gâchette** (ou pincer les doigts) : appuyer sur un bouton.
+- **Saisir une fenêtre** : viser la barre du haut et maintenir la gâchette, ou maintenir sur le fond de la fenêtre. Le joystick avance ou recule l'objet tenu.
+- **Saisir un graphique ou l'illustration** : bouton de préhension (sur le côté de la manette) ou poing fermé.
+- **Étirer** : saisir avec les deux mains et écarter. Le coin en bas à droite d'une fenêtre la redimensionne.
+- **Tourner sur soi-même** : joystick gauche ou droite (par crans).
+- **Recentrer** (dock) remet tout devant toi ; **Ranger** remet la disposition par défaut.
+- Sans casque : glisser pour regarder, clic droit + glisser pour tourner un graphique, molette pour défiler ou changer la taille.
+
+## Organisation du dossier
+
+- `Lancer.bat`, `serveur.ps1` : lancement sur Windows
+- `index.html`, `css/` : la page et le menu
+- `js/core/` : réglages, projets, données, calculs, liaison avec Claude
+- `js/content/` : les cours
+- `js/three/` : scène 3D, lieux, graphiques, illustration
+- `js/ui/` : fenêtres, gestes, manettes et mains
+- `js/windows/` : chaque fenêtre de l'espace
+- `lib/` : bibliothèques incluses (Three.js, SDK Anthropic), rien à télécharger
+
+Tes projets, notes et réglages sont enregistrés dans le navigateur. Pour les sauvegarder ou les passer d'un appareil à l'autre : Projets → Exporter.

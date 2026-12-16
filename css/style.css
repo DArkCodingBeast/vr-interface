@@ -1,0 +1,30 @@
+:root{color-scheme:dark;--bg:#0b1716;--deep:#102624;--ink:#e9f4f1;--mute:#9fbcb6;--acc:#ff7a59;--ice:#cfe8e4;--line:#2c4744}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow:hidden}
+#gl{position:fixed;inset:0;display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+#lobby{position:fixed;inset:0;overflow:auto;background:linear-gradient(180deg,rgba(11,23,22,.97),rgba(11,23,22,.9));z-index:5}
+#lobby[hidden]{display:none}
+.wrap{max-width:1120px;margin:0 auto;padding:28px 18px 48px}
+h1{font:700 clamp(30px,5vw,48px)/1.05 Sora,sans-serif;margin:0 0 10px}
+.lead{color:var(--mute);max-width:70ch;margin:0 0 22px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:16px}
+.card{background:var(--deep);border-radius:14px;padding:18px}
+.card h2{font:600 19px/1.2 Sora,sans-serif;margin:0 0 10px}
+.card h3{font:600 16px/1.2 Sora,sans-serif;margin:18px 0 6px;color:var(--ice)}
+label{display:block;font-size:14px;color:var(--mute);margin:10px 0 4px}
+input,select,textarea{width:100%;font:16px Inter,sans-serif;color:var(--ink);background:#0b1716;border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+textarea{min-height:100px;resize:vertical}
+button{font:600 16px Inter,sans-serif;min-height:44px;padding:10px 18px;border-radius:10px;border:0;cursor:pointer;background:#24403d;color:var(--ink)}
+button.go{background:var(--acc);color:#1a0b05}
+button:disabled{opacity:.45;cursor:not-allowed}
+:focus-visible{outline:3px solid var(--ice);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px;align-items:center}
+.note{font-size:14px;color:var(--mute);margin:8px 0 0}
+.status{min-height:1.5em;color:var(--ice)}
+#menuBtn{position:fixed;top:12px;left:12px;z-index:4}
+.check{display:flex;gap:10px;align-items:center;color:var(--ink);font-size:15px;min-height:44px;margin-top:6px}.check input{width:22px;height:22px}
+.seg{display:flex;gap:6px}.seg button{flex:1}.seg button[aria-pressed=true]{background:var(--ice);color:#0b1716}
+.places{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.places button[aria-pressed=true]{background:var(--ice);color:#0b1716}
+.wide{grid-column:1/-1}
+code{background:#0b1716;padding:1px 6px;border-radius:6px}

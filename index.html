@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Espace de travail VR</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2214%22 fill=%22%230b1716%22/%3E%3Crect x=%228%22 y=%2222%22 width=%2248%22 height=%2224%22 rx=%2210%22 fill=%22%23ff7a59%22/%3E%3Ccircle cx=%2222%22 cy=%2234%22 r=%226%22 fill=%22%230b1716%22/%3E%3Ccircle cx=%2242%22 cy=%2234%22 r=%226%22 fill=%22%230b1716%22/%3E%3C/svg%3E">
+</head>
+<body>
+<canvas id="gl"></canvas>
+<button id="menuBtn" type="button">Menu</button>
+
+<section id="lobby">
+ <div class="wrap">
+  <h1>Ton espace de travail VR</h1>
+  <p class="lead">Des fenêtres que tu places où tu veux autour de toi : cours, exercices, assistant Claude, lecteur web, données et graphiques 3D à saisir avec les mains, notes, outils. Tout se règle depuis le casque ; ce menu sert surtout à importer tes fichiers.</p>
+  <div class="grid">
+   <div class="card">
+    <h2>Entrer</h2>
+    <div class="seg" role="group" aria-label="Position">
+     <button type="button" id="seated" aria-pressed="true">Assis</button>
+     <button type="button" id="standing" aria-pressed="false">Debout</button>
+    </div>
+    <h3>Lieu</h3>
+    <div class="places" id="placeList"></div>
+    <div class="row"><button class="go" id="enterVR" type="button">Entrer en VR</button><button id="flat" type="button">Voir à l'écran</button></div>
+    <p class="note" id="xrNote"></p>
+    <p class="note">Projet ouvert : <strong id="projName"></strong></p>
+   </div>
+
+   <div class="card">
+    <h2>Créer un cours avec Claude</h2>
+    <label for="topic">Sujet</label>
+    <input id="topic" placeholder="ex. probabilités conditionnelles, la photosynthèse">
+    <label for="level">Niveau</label>
+    <select id="level"><option>Débutant</option><option>Lycée</option><option selected>Université</option><option>Expert</option></select>
+    <label for="docs">Tes documents (PDF, texte, Markdown, export Harness Learning)</label>
+    <input type="file" id="docs" multiple accept=".pdf,.md,.markdown,.txt,application/pdf,text/plain,text/markdown">
+    <div id="imgRow" hidden><label for="imgs">Photos de pages de cours ou de notes</label>
+    <input type="file" id="imgs" multiple accept="image/jpeg,image/png,image/webp"></div>
+    <p class="note" id="docList"></p><button type="button" id="clearDocs" hidden>Retirer les documents</button>
+    <label for="notes">Ou colle du texte</label>
+    <textarea id="notes" placeholder="Colle ici un texte de cours, ou écris ce que tu veux apprendre en priorité"></textarea>
+    <label class="check"><input type="checkbox" id="web"> Chercher aussi sur Internet</label>
+    <div class="row"><button class="go" id="gen" type="button">Créer le cours</button></div>
+    <p id="status" class="status" aria-live="polite"></p>
+   </div>
+
+   <div class="card">
+    <h2>Importer dans le projet</h2>
+    <label for="dataFiles">Données : CSV, TSV ou JSON (un tableur s'enregistre en CSV)</label>
+    <input type="file" id="dataFiles" multiple accept=".csv,.tsv,.txt,.json,text/csv,application/json">
+    <label for="noteFiles">Notes : fichiers texte ou Markdown</label>
+    <input type="file" id="noteFiles" multiple accept=".md,.markdown,.txt,text/plain,text/markdown">
+    <label for="projFile">Un projet exporté (.json)</label>
+    <input type="file" id="projFile" accept=".json,application/json">
+    <p id="importStatus" class="status" aria-live="polite"></p>
+    <p class="note">Dans le casque : fenêtre Données pour les graphiques, Notes pour le texte, Projets pour changer de projet ou exporter.</p>
+   </div>
+
+   <div class="card">
+    <h2>Assistant Claude</h2>
+    <p class="note" id="claudeNote"></p>
+    <label for="apiKey">Ta clé API Anthropic (facultatif)</label>
+    <input id="apiKey" type="password" autocomplete="off" placeholder="sk-ant-…">
+    <div class="row"><button id="saveKey" type="button">Enregistrer la clé</button><button id="delKey" type="button">Retirer la clé</button></div>
+    <p class="note">Ouverte depuis claude.ai, l'appli utilise ton compte Claude. Ailleurs (sur ton ordinateur ou le casque), il faut ta propre clé API, créée sur console.anthropic.com et facturée à l'usage. La clé reste dans ce navigateur, sur cet appareil : elle n'est ni exportée avec les projets ni envoyée ailleurs qu'à Anthropic.</p>
+   </div>
+  </div>
+ </div>
+</section>
+
+<script type="module" src="js/main.js"></script>
+<script>if (location.protocol === 'file:') document.addEventListener('DOMContentLoaded', function () { var d = document.createElement('div'); d.style.cssText = 'position:fixed;inset:0;z-index:99;background:#0d2a2a;color:#fff;font:20px system-ui;display:flex;align-items:center;justify-content:center;text-align:center;padding:40px'; d.innerHTML = '<div><h2>Lance l\u2019application avec <b>Lancer.bat</b></h2><p>Le navigateur refuse de faire tourner l\u2019application ouverte directement comme fichier.<br>Double-clique sur <b>Lancer.bat</b> dans le même dossier : il ouvre l\u2019application à la bonne adresse.</p></div>'; document.body.appendChild(d); });</script>
+</body>
+</html>
